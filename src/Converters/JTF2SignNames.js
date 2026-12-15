@@ -19,7 +19,7 @@ const chr2ATF = ( Chr ) => {
     } else if (Chr.type && Chr.type.includes('GDLObject')) {
         chrATF = GDL2ATF( Chr );
     };
-    // IMPORTANT: Add modifiers
+    // Modifiers are added by chr2SignName.
     return chrATF;
 };
 
@@ -33,7 +33,53 @@ const GDL2ATF = ( Chr ) => {
 };
 
 let path2lines = "$..*[?(@property==='_class' && @ ==='line')]^";
-let path2chrs = "$..*[?(@property==='_class' && @ ==='chr')]^";
+
+const modifiers2ATF = ( Chr ) => {
+    // ATF for the modifiers of a sign: `~a` for allographs, `@t` etc. otherwise.
+    return (Chr.modifiers || []).map( m =>
+        `${(m.type==='allogr') ? '~' : '@'}${m.value}`
+    ).join('');
+};
+
+const topLevelChrs = ( node, result=[] ) => {
+    // Collect the signs of a JTF node, in order, without descending into a sign:
+    // a qualifier, the parts of a compound and the unit of a number all belong
+    // to the sign that contains them.
+    if (Array.isArray(node)) {
+        node.forEach( n => topLevelChrs(n, result) );
+    } else if (node && typeof node === 'object') {
+        if (node._class==='chr') {
+            result.push(node);
+        } else {
+            Object.values(node).forEach( v => topLevelChrs(v, result) );
+        };
+    };
+    return result;
+};
+
+const chr2SignName = ( Chr ) => {
+    // Sign name for a single JTF chr.
+    if (Chr.reference) {
+        // A qualified reading, e.g. sugx(|PA.SUD.EL|): the qualifier is the sign.
+        return chr2SignName(Chr.reference);
+    };
+    if (Chr.children) {
+        // A compound, e.g. |A.AN|: the names of its parts, joined by its operators.
+        let parts = Chr.children.filter( c => ['chr', 'GDLOperator'].includes(c._class) );
+        let name = parts.map( c =>
+            (c._class==='GDLOperator') ? c.value : chr2SignName(c)
+        ).join('');
+        return `${(parts.length>1) ? `|${name}|` : name}${modifiers2ATF(Chr)}`;
+    };
+    let chrATF = chr2ATF(Chr);
+    let ChrEntries = SL.findArticlesByATF(chrATF);
+    let value = ChrEntries.values().next().value;
+    let article = (value && value.article) ? value.article : null;
+    // Names from the sign list are kept as written there (e.g. DUN3@g@g);
+    // a reading the sign list doesn't know is uppercased instead.
+    let name = (article) ? article.name : chrATF.toUpperCase();
+    return `${name}${modifiers2ATF(Chr)}`;
+};
 
 const JTF2SignNames = ( jtf ) => {
     // Convert JTF to string of "abstract" sign representation 
@@ -45,13 +91,7 @@ const JTF2SignNames = ( jtf ) => {
 const JTFLine2SignNames = ( line ) => {
     // Convert single JTF line to string of "abstract" sign representation 
     // based on sign name.
-    return JSONPath({path: path2chrs, json: line}).map( Chr => {
-        let chrATF = chr2ATF(Chr);
-        let ChrEntries = SL.findArticlesByATF(chrATF);
-        let value = ChrEntries.values().next().value;
-        let article = (value && value.article) ? value.article : null;
-        return (article) ? article.name : chrATF;
-    }).join(' ').toUpperCase();
+    return topLevelChrs(line).map( chr2SignName ).join(' ');
 };
 
 const ATF2SignNames = ( atf ) => {
