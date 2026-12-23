@@ -168,7 +168,8 @@ var XLTokens = {
 var punctTokens = {
 	//ToDo: Add to grammar, seq. level
 	punct: /:[='".](?= |$)/,
-	punct_q: /[*\/](?= |$)/,
+	// a * or / standing alone is punctuation; a * after a sign is the collation flag
+	punct_q: /(?<![^ ])[*\/](?= |$)/,
 	punct_s: /\/\(P[1-4]\)/,
 };
 
@@ -214,6 +215,10 @@ var fieldTokens = {
 	columnSep:  /(?: |^)&(?= |$)/,
 };
 
+var languageSwitchTokens = {
+	languageSwitch: /%[a-z][a-z\d]*(?:-[a-z\d]+)*(?:\/[a-z]+)?(?= |$)/,
+};
+
 /*
 ToDo:
 - split name and index of signlists (!)
@@ -249,6 +254,7 @@ var main = {
 	...fieldTokens, //before WS
 	...signList_builtIn,
 	WS:	 / +/,
+	...languageSwitchTokens,
 	inlineComment: /\(\$.+\$\)(?= |$)/,
 	// ToDo:
 	// find a better solution
@@ -281,6 +287,7 @@ var logo = {
 	prtCa: ')a',
 	log_: {match: '_', pop: true}, // CDLI logogram-specific
 	WS: / +/,
+	...languageSwitchTokens,
 	...CVLTokens, // CDLI logogram-specific
 	...XLTokens,
 	...numElpTokens,
