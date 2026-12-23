@@ -168,7 +168,8 @@ var XLTokens = {
 var punctTokens = {
 	//ToDo: Add to grammar, seq. level
 	punct: /:[='".](?= |$)/,
-	punct_q: /[*\/](?= |$)/,
+	// a * or / standing alone is punctuation; a * after a sign is the collation flag
+	punct_q: /(?<![^ ])[*\/](?= |$)/,
 	punct_s: /\/\(P[1-4]\)/,
 };
 

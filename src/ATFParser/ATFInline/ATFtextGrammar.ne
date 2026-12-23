@@ -623,6 +623,7 @@ tail ->
     | mod:* flag:* ref brk:?
     | mod:* flag:* ref:? brk
     | mod:* ref:? brk:? flag:+
+    | mod:* ref flag:+ brk
     | ref mod brk:? flag:?
     
 tail_GDL ->
