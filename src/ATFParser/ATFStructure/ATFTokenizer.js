@@ -18,8 +18,8 @@ const lexerData = {
 		HASH:	{match: /(?:^)#/, push: 'hash'},
 		AT:	{match: /(?:^)@/, push: 'at'},
 		BUCK:	{match: /(?:^)\$/, push: 'buck'},
-		LINE:	{match: /(?:^)[1-9][0-9]*[']*\.[ \t]+/, next: 'REST'},
-		LINEloose:	{match: /(?:^)[^ \n]+\.[ \t]+/, next: 'REST'},
+		LINE:	{match: /(?:^)[1-9][0-9]*[']*\.[ \t]+/, next: 'LINE_REST'},
+		LINEloose:	{match: /(?:^)[^ \n]+\.[ \t]+/, next: 'LINE_REST'},
 		LINK:	{match: /(?:^)(?:>>|\|\||<<)/, next: 'REST'},
 		NL:	{match: /[ ]{0,}\r?\n/, lineBreaks: true},
 	},
@@ -156,6 +156,11 @@ const lexerData = {
 
 	/* REST arguments */
 	
+	// the text of a line; it can begin with a colon (punctuation), which is not the ": " of a protocol
+	LINE_REST: {
+		endtext: {match: /.+(?=\n)/, next: 'main'},
+	},
+
 	REST: {	
 		is: {match: /: /},
 		endtext: {match: /.+(?=\n)/, next: 'main'},
