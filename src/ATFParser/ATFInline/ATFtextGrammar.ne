@@ -54,7 +54,7 @@ const makeFields = ( d ) => {
 
 #===/ basic structure /=======================================================
 
-main -> (main_chain | main_chain_non_linear | language_switch):+ NL
+main -> (main_chain | main_chain_non_linear | language_switch | chain_continued_on_next_line | chain_continued_from_previous_line):+ NL
 {% d => {
     d = flatAll( d );
     //console.log(d)
@@ -65,6 +65,13 @@ main -> (main_chain | main_chain_non_linear | language_switch):+ NL
 
 main_chain_non_linear -> prtO INLINE_CORE (WS INLINE_CORE):* prtCa fSep:* WS
 main_chain -> INLINE_CORE:? fSep:* WS
+
+# A word divided over two lines: ma-a-(end of line) and (start of line)-da-a-te.
+chain_continued_on_next_line -> SEQUENCE %contEnd WS
+{% d => [ flatAll( d[0] ).map( s => ({ ...s, continued: 'next line' }) ), d[2] ] %}
+
+chain_continued_from_previous_line -> %contStart SEQUENCE fSep:* WS
+{% d => [ flatAll( d[1] ).map( s => ({ ...s, continued: 'previous line' }) ), d[2], d[3] ] %}
 
 # Language switch (%a, %akk, %s, %e, %a/n ...) before the words of another language,
 # also after an opening bracket or logogram mark: [%a MIN], _%a mu-u2_.
@@ -137,9 +144,9 @@ SIGN_PRE -> (log_ | PRE_BRC | log_ PRE_BRC | PRE_BRC log_)
 
 SIGN_POST -> (log_ | POST_BRC | log_ POST_BRC | POST_BRC log_)
 
-PRE_BRC -> (brkO | lingGlO | DocGlO | PrsExcO | ElpO | PrsMisO):+
+PRE_BRC -> (brkO | lingGlO | DocGlO | PrsExcO | ElpO | PrsMisO | PrsUncO):+
 
-POST_BRC -> (brkC | lingGlC | DocGlC | PrsExcC | ElpC | PrsMisC):+
+POST_BRC -> (brkC | lingGlC | DocGlC | PrsExcC | ElpC | PrsMisC | PrsUncC):+
 
 # ToDo:
 # Sort out undefined and make sub-cathegories:
@@ -837,6 +844,13 @@ PrsMisO -> %PrsMisO #'<'
 
 PrsMisC -> %PrsMisC #'>'
 {% d => {return {type: 'PrsMisС', 'children': d[0].value}} %}
+
+# ( ) around signs that may be present: [(e2-gal) x]
+PrsUncO -> %PrsUncO
+{% d => {return {type: 'PrsUncO', 'children': d[0].value}} %}
+
+PrsUncC -> %PrsUncC
+{% d => {return {type: 'PrsUncC', 'children': d[0].value}} %}
 
 prtGDL -> %prtGDL
 {% () => null %}

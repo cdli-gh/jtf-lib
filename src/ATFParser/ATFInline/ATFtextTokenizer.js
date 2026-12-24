@@ -167,10 +167,21 @@ var XLTokens = {
 
 var punctTokens = {
 	//ToDo: Add to grammar, seq. level
-	punct: /:[='".](?= |$)/,
+	// :. :" :' := after a sign or alone; a colon or double colon standing alone (Oracc: the vertical colon, the SAA colon)
+	punct: /:[='".](?= |$)|(?<![^ \[])::?(?=[*#?!\]]* |[*#?!\]]*$)/,
 	// a * or / standing alone is punctuation; a * after a sign is the collation flag
 	punct_q: /(?<![^ ])[*\/](?= |$)/,
 	punct_s: /\/\(P[1-4]\)/,
+};
+
+var presenceTokens = {
+	// ( ) around signs that may be present, mostly within [ ]: [(e2-gal) x], [x (u3)] (Oracc: presence uncertain).
+	// The opening parenthesis follows a space, a bracket, a logogram mark or a hyphen; after a sign it opens a reference.
+	PrsUncO: /(?<![^ \[_\-<{])\((?![$)])/,
+	PrsUncC: /\)(?!a)/,
+	// a word divided over two lines: the hyphen ends the first line and begins the second one
+	contEnd: /-(?= *\r?\n)/,
+	contStart: /(?<![^])-/,
 };
 
 var GDLModTokens = {
@@ -260,7 +271,8 @@ var main = {
 	// find a better solution
 	// should handle: [...] [(...)] [x (x x)] [(ugula)] etc.
 	// phps a routing rule for square brackets ?
-	brkElp: /\(\.\.\.\)|\.\.\.|\(x(?= x)*\)|\(X(?= X)*\)/,
+	brkElp: /\(\.\.\.\)|\.\.\.|\(x(?: x)*\)|\(X(?: X)*\)/,
+	...presenceTokens,
 	prtGDL: {match: '|', push: 'ref_GDL'},
 	prtO: {match: '(', push: 'ref_prt'},
 	log_: {match: '_', push: 'logo'},
@@ -281,7 +293,8 @@ var main = {
 var logo = {
 	// CDLI logograms and non-syllabic (enclosed with '_').
 	//signEnd: /(?= |\.|-|\+|\{|\})/,
-	brkElp: /\(\.\.\.\)|\.\.\./,
+	brkElp: /\(\.\.\.\)|\.\.\.|\(x(?: x)*\)|\(X(?: X)*\)/,
+	...presenceTokens,
 	prtGDL: {match: '|', push: 'ref_GDL'},
 	prtO: {match: '(', push: 'ref_prt'},
 	prtCa: ')a',
