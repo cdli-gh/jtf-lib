@@ -169,8 +169,13 @@ var grammar = {
     {"name": "language_switch$ebnf$1", "symbols": [], "postprocess": function(d) {return null;}},
     {"name": "language_switch", "symbols": ["language_switch$ebnf$1", (lexer.has("languageSwitch") ? {type: "languageSwitch"} : languageSwitch), "WS"], "postprocess": d => flatAll( d[0] )},
     {"name": "INLINE_CORE$subexpression$1", "symbols": ["inlineComment"]},
+    {"name": "INLINE_CORE$subexpression$1", "symbols": ["alphabetic"]},
     {"name": "INLINE_CORE$subexpression$1", "symbols": ["SEQUENCE"]},
     {"name": "INLINE_CORE", "symbols": ["INLINE_CORE$subexpression$1"]},
+    {"name": "alphabetic", "symbols": [(lexer.has("alphabetic") ? {type: "alphabetic"} : alphabetic)], "postprocess":  d => {
+            let m = d[0].value.match(/^%(\S+) (.*)$/);
+            return { _class: 'alphabetic', language: m[1], value: m[2] };
+        } },
     {"name": "inlineComment", "symbols": [(lexer.has("inlineComment") ? {type: "inlineComment"} : inlineComment)], "postprocess":  d => {
         return { 
         _class: 'inlineComment',

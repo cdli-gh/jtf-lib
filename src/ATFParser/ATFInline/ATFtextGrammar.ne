@@ -78,7 +78,13 @@ chain_continued_from_previous_line -> %contStart SEQUENCE fSep:* WS
 language_switch -> SIGN_PRE:? %languageSwitch WS
 {% d => flatAll( d[0] ) %}
 
-INLINE_CORE -> ( inlineComment | SEQUENCE )
+INLINE_CORE -> ( inlineComment | alphabetic | SEQUENCE )
+
+alphabetic -> %alphabetic
+{% d => {
+    let m = d[0].value.match(/^%(\S+) (.*)$/);
+    return { _class: 'alphabetic', language: m[1], value: m[2] };
+} %}
 
 inlineComment -> %inlineComment
 {% d => {
