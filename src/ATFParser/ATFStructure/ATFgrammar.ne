@@ -35,7 +35,7 @@ const flatAll = function( array ) {
 @{%
 const ATFTextP = require('../ATFInline/ATFtextGrammar.js');
 const { parse } = require('../parserTools.js');
-const { structureParseState, uniqueMessages, messagesOfTheUnknownLanguageSwitchCodes } = require('./ATFStructureParseState.js');
+const { structureParseState, uniqueMessages, recordLinkLetterDefinition, compositeNumberOfALink, messagesOfTheUnknownLanguageSwitchCodes } = require('./ATFStructureParseState.js');
 %}
 
 #==/ Grammar begins here --> /================================================
@@ -147,6 +147,7 @@ outerP -> %HASH %protocolOuter (%is | %WS) endtext
 
 startP -> %HASH %protocolStart (%is | %WS) endtext
 {% d => {
+	if ( d[1].value==='link' ){ recordLinkLetterDefinition(d[3]) };
 	return {
 		_class: 'protocol.start',
 		type: d[1].value,
@@ -186,17 +187,13 @@ comment -> %HASH %comment
 link -> %LINK endtext
 {%
 (d, location, reject) => {
-	let content = d[0].value+d[1];
-	let QNumber, QLine = null;
-	if ( content ){
-		[QNumber, QLine] = content.split(' ');
-		let QNumberMatch = QNumber.match(/Q[\d]{6}/g);
-		if (!QNumberMatch) { return reject };
-		QNumber = QNumberMatch[0]
-	};
+	let [linkTarget, ...lineLabel] = String(d[1]).trim().split(/\s+/);
+	let QNumber = compositeNumberOfALink(linkTarget);
+	if (!QNumber) { return reject };
+	let QLine = lineLabel.join(' ');
 	return {
 		_class: 'QLink',
-		...(QNumber) && { QNumber: QNumber },
+		QNumber: QNumber,
 		...(QLine) && { QLine: QLine },
 }}
 %}

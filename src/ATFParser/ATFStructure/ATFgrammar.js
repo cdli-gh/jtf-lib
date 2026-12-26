@@ -29,7 +29,7 @@ const flatAll = function( array ) {
 
 const ATFTextP = require('../ATFInline/ATFtextGrammar.js');
 const { parse } = require('../parserTools.js');
-const { structureParseState, uniqueMessages, messagesOfTheUnknownLanguageSwitchCodes } = require('./ATFStructureParseState.js');
+const { structureParseState, uniqueMessages, recordLinkLetterDefinition, compositeNumberOfALink, messagesOfTheUnknownLanguageSwitchCodes } = require('./ATFStructureParseState.js');
 
 
 const rulingTypeDict = {single: 1, double: 2, triple: 3};
@@ -178,6 +178,7 @@ var grammar = {
     {"name": "startP$subexpression$1", "symbols": [(lexer.has("is") ? {type: "is"} : is)]},
     {"name": "startP$subexpression$1", "symbols": [(lexer.has("WS") ? {type: "WS"} : WS)]},
     {"name": "startP", "symbols": [(lexer.has("HASH") ? {type: "HASH"} : HASH), (lexer.has("protocolStart") ? {type: "protocolStart"} : protocolStart), "startP$subexpression$1", "endtext"], "postprocess":  d => {
+        	if ( d[1].value==='link' ){ recordLinkLetterDefinition(d[3]) };
         	return {
         		_class: 'protocol.start',
         		type: d[1].value,
@@ -212,17 +213,13 @@ var grammar = {
         }},
     {"name": "link", "symbols": [(lexer.has("LINK") ? {type: "LINK"} : LINK), "endtext"], "postprocess": 
         (d, location, reject) => {
-        	let content = d[0].value+d[1];
-        	let QNumber, QLine = null;
-        	if ( content ){
-        		[QNumber, QLine] = content.split(' ');
-        		let QNumberMatch = QNumber.match(/Q[\d]{6}/g);
-        		if (!QNumberMatch) { return reject };
-        		QNumber = QNumberMatch[0]
-        	};
+        	let [linkTarget, ...lineLabel] = String(d[1]).trim().split(/\s+/);
+        	let QNumber = compositeNumberOfALink(linkTarget);
+        	if (!QNumber) { return reject };
+        	let QLine = lineLabel.join(' ');
         	return {
         		_class: 'QLink',
-        		...(QNumber) && { QNumber: QNumber },
+        		QNumber: QNumber,
         		...(QLine) && { QLine: QLine },
         }}
         },

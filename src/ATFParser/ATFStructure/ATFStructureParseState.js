@@ -4,6 +4,7 @@ const structureParseState = {
 	meta: {},
 	errors: [],
 	warnings: [],
+	compositeNumbersByLinkLetter: {},
 	languageSwitchCodes: null,
 };
 
@@ -11,6 +12,7 @@ const resetStructureParseState = function( languageSwitchCodes=null ){
 	structureParseState.meta = {};
 	structureParseState.errors = [];
 	structureParseState.warnings = [];
+	structureParseState.compositeNumbersByLinkLetter = {};
 	structureParseState.languageSwitchCodes = ( Array.isArray(languageSwitchCodes) )
 		? new Set( languageSwitchCodes.map( code => String(code).trim().toLowerCase() ).filter( code => code!=='' ) )
 		: null;
@@ -24,6 +26,21 @@ const uniqueMessages = function( messages ){
 		seen.add(key);
 		return true;
 	});
+};
+
+const patternOfALinkLetterDefinition = /^\s*def\s+([A-Z])\s*=\s*(Q\d{6})(?!\d)/;
+
+const recordLinkLetterDefinition = function( linkProtocolValue ){
+	let definition = String(linkProtocolValue).match( patternOfALinkLetterDefinition );
+	if ( definition ){
+		structureParseState.compositeNumbersByLinkLetter[definition[1]] = definition[2];
+	};
+};
+
+const compositeNumberOfALink = function( linkTarget ){
+	let compositeNumber = linkTarget.match(/Q\d{6}/);
+	if ( compositeNumber ){ return compositeNumber[0] };
+	return structureParseState.compositeNumbersByLinkLetter[linkTarget] || null;
 };
 
 /*---/ Language switch codes /-----------------------------------------------*/
@@ -56,5 +73,7 @@ module.exports = {
 	structureParseState,
 	resetStructureParseState,
 	uniqueMessages,
+	recordLinkLetterDefinition,
+	compositeNumberOfALink,
 	messagesOfTheUnknownLanguageSwitchCodes,
 };
