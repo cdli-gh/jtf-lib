@@ -266,7 +266,7 @@ var main = {
 	...signList_builtIn,
 	WS:	 / +/,
 	...languageSwitchTokens,
-	inlineComment: /\(\$.+\$\)(?= |$)/,
+	inlineComment: /\(\$.+?\$\)(?= |$)/,
 	// ToDo:
 	// find a better solution
 	// should handle: [...] [(...)] [x (x x)] [(ugula)] etc.
@@ -293,6 +293,7 @@ var main = {
 var logo = {
 	// CDLI logograms and non-syllabic (enclosed with '_').
 	//signEnd: /(?= |\.|-|\+|\{|\})/,
+	inlineComment: /\(\$.+?\$\)(?= |$)/,
 	brkElp: /\(\.\.\.\)|\.\.\.|\(x(?: x)*\)|\(X(?: X)*\)/,
 	...presenceTokens,
 	prtGDL: {match: '|', push: 'ref_GDL'},
