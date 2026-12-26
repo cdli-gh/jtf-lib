@@ -140,7 +140,8 @@ const nearlyError2Object = function(error, p_name) {
 
 const nearlyErrorAnalyze = function(error) {
     //
-    let err_lines = error.split('see one of the following:\n\n')[1]
+    let hintsOfTheParser = error.split('see one of the following:\n\n')[1] || '';
+    let err_lines = hintsOfTheParser
         .split('\n\n    at Parser.feed')[0].split('\n')
         .filter(function(el) {
             return el != '';
