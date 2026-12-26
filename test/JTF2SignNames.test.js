@@ -23,6 +23,20 @@ test('adds the modifiers written in the ATF', () => {
     assert.strictEqual(ATFLine2SignNames('ninda2~a'), 'NINDA2~a');
 });
 
+test('keeps the sign named in the text when it has an allograph modifier', () => {
+    assert.strictEqual(ATFLine2SignNames('SANGA~a'), 'SANGA~a');
+    assert.strictEqual(ATFLine2SignNames('DU8~a'), 'DU8~a');
+    assert.strictEqual(ATFLine2SignNames('GESZTIN~c'), 'GEŠTIN~c');
+});
+
+test('puts a group nested in a compound in parentheses', () => {
+    assert.strictEqual(ATFLine2SignNames('|TUMx(U.U.U)|'), '|TUM×(U.U.U)|');
+});
+
+test('does not fail on a determinative inside angle brackets', () => {
+    assert.doesNotThrow(() => ATFLine2SignNames('isz7{<ki>}-ma'));
+});
+
 test('still resolves plain readings', () => {
     assert.strictEqual(ATFLine2SignNames('lugal-e'), 'LUGAL E');
 });

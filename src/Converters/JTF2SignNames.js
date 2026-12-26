@@ -57,21 +57,28 @@ const topLevelChrs = ( node, result=[] ) => {
     return result;
 };
 
-const chr2SignName = ( Chr ) => {
-    // Sign name for a single JTF chr.
+const chr2SignName = ( Chr, nested=false ) => {
+    // Sign name for a single JTF chr. A group nested in a compound is written in parentheses.
     if (Chr.reference) {
         // A qualified reading, e.g. sugx(|PA.SUD.EL|): the qualifier is the sign.
         return chr2SignName(Chr.reference);
     };
-    if (Chr.children) {
+    if (Array.isArray(Chr.children)) {
         // A compound, e.g. |A.AN|: the names of its parts, joined by its operators.
         let parts = Chr.children.filter( c => ['chr', 'GDLOperator'].includes(c._class) );
         let name = parts.map( c =>
-            (c._class==='GDLOperator') ? c.value : chr2SignName(c)
+            (c._class==='GDLOperator') ? c.value : chr2SignName(c, true)
         ).join('');
-        return `${(parts.length>1) ? `|${name}|` : name}${modifiers2ATF(Chr)}`;
+        if (parts.length>1) {
+            name = (nested) ? `(${name})` : `|${name}|`;
+        };
+        return `${name}${modifiers2ATF(Chr)}`;
     };
     let chrATF = chr2ATF(Chr);
+    if ((Chr.modifiers || []).some( m => m.type==='allogr' )) {
+        // An allograph belongs to the sign named in the text: SANGA~a, not ŠID~a.
+        return `${chrATF.toUpperCase()}${modifiers2ATF(Chr)}`;
+    };
     let ChrEntries = SL.findArticlesByATF(chrATF);
     let value = ChrEntries.values().next().value;
     let article = (value && value.article) ? value.article : null;
