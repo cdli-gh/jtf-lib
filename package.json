@@ -29,7 +29,7 @@
     "html-entities": "^2.1.0",
     "http-terminator": "^3.0.0",
     "jsonpath-plus": "^6.0.1",
-    "jtf-signlist": "github:cdli-gh/jtf-signlist",
+    "jtf-signlist": "github:cdli-gh/jtf-signlist#f303c362b24c48510bdaecf24d46efeb21e6fb10",
     "moo": "^0.5.0",
     "nearley": "^2.19.0",
     "node-fetch": "^2.6.7",
