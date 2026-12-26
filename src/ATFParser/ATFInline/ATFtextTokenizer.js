@@ -168,7 +168,7 @@ var XLTokens = {
 var punctTokens = {
 	//ToDo: Add to grammar, seq. level
 	// :. :" :' := after a sign or alone; a colon or double colon standing alone (Oracc: the vertical colon, the SAA colon)
-	punct: /:[='".](?= |$)|(?<![^ \[])::?(?=[*#?!\]]* |[*#?!\]]*$)/,
+	punct: /:[='"](?= |$)|:\.(?=[*#?!\]_)]*(?:[ \-{]|$))|(?<![^ \[}_(]|[^}]\])::?(?=[*#?!\]_)]*(?:[ {\-]|$))|(?<=\}\])::?(?=[*#?!\]_)]*(?:[ {\-]|$))/,
 	// a * or / standing alone is punctuation; a * after a sign is the collation flag
 	punct_q: /(?<![^ ])[*\/](?= |$)/,
 	punct_s: /\/\(P[1-4]\)/,
@@ -227,6 +227,8 @@ var fieldTokens = {
 };
 
 var languageSwitchTokens = {
+	// Aramaic is consonantal text without sign values; it is kept as written up to a comment, a closing bracket pair or the end of the line
+	alphabetic: /%arc(?:-\d+)? [^\n(_]*[^\n(_ ]/,
 	languageSwitch: /%[a-z][a-z\d]*(?:-[a-z\d]+)*(?:\/[a-z]+)?(?= |$)/,
 };
 
