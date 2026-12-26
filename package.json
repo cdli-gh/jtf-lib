@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node ./src/start.js",
     "dev": "nodemon ./src/start.js",
-    "test": "test"
+    "test": "node --test test/*.test.js"
   },
   "bin": {
     "jtf": "./src/CLI/cli.js"
