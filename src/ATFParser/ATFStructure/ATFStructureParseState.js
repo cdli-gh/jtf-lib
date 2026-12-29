@@ -1,3 +1,5 @@
+const inlineLexer = require('../ATFInline/ATFtextTokenizer.js').lexer;
+
 /*---/ State of one structure parse /-----------------------------------------*/
 
 const structureParseState = {
@@ -69,6 +71,49 @@ const messagesOfTheUnknownLanguageSwitchCodes = function( inlineStr, toLine, col
 	return messages;
 };
 
+/*---/ Readings with the index x /-------------------------------------------*/
+
+const tokenTypesOfAReading = ['val', 'VAL', 'valL', 'VALL'];
+const tokenTypesOfTheIndexX = ['x_s', 'xL_s', 'x_u'];
+const lexerStatesOutsideOfASign = ['main', 'logo'];
+const patternOfTheModifiersFlagsAndBrackets = /^(?:[@~][a-z\d]+|[#?!*[\]])*/;
+
+const messagesOfTheXReadingsWithoutASign = function( inlineStr, toLine, columnOfTheFirstCharacter ){
+	// A reading with the index x needs its sign directly after it: kux(DU).
+	// GUDxTUL2 is a compound without its | |, so an x before another sign is left alone.
+	let messages = [];
+	let previousToken = null;
+	try {
+		inlineLexer.reset( inlineStr );
+		for ( let token = inlineLexer.next(); token; token = inlineLexer.next() ){
+			let isXReading = previousToken
+				&& tokenTypesOfAReading.includes(previousToken.type)
+				&& tokenTypesOfTheIndexX.includes(token.type)
+				&& lexerStatesOutsideOfASign.includes(inlineLexer.state);
+			if ( isXReading ){
+				let textAfterTheX = inlineStr.slice( token.offset + token.text.length )
+					.replace( patternOfTheModifiersFlagsAndBrackets, '' );
+				if ( !/^[(|\p{L}\p{N}]/u.test(textAfterTheX) ){
+					let reading = previousToken.text.replace(/[[\]]/g, '') + token.text;
+					let column = columnOfTheFirstCharacter + previousToken.offset;
+					messages.push({
+						agent: 'ATF reading',
+						type: 'xReadingWithoutSign',
+						reading: reading,
+						line: toLine,
+						column: column,
+						text: 'Line '+toLine+', character '+column+': the reading '+reading+' needs its sign in parentheses directly after it, without a space, as in kux(DU).',
+					});
+				};
+			};
+			previousToken = token;
+		};
+	} catch ( error ){
+		// The parser reports the character that the lexer cannot read.
+	};
+	return messages;
+};
+
 module.exports = {
 	structureParseState,
 	resetStructureParseState,
@@ -76,4 +121,5 @@ module.exports = {
 	recordLinkLetterDefinition,
 	compositeNumberOfALink,
 	messagesOfTheUnknownLanguageSwitchCodes,
+	messagesOfTheXReadingsWithoutASign,
 };

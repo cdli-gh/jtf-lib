@@ -29,7 +29,7 @@ const flatAll = function( array ) {
 
 const ATFTextP = require('../ATFInline/ATFtextGrammar.js');
 const { parse } = require('../parserTools.js');
-const { structureParseState, uniqueMessages, recordLinkLetterDefinition, compositeNumberOfALink, messagesOfTheUnknownLanguageSwitchCodes } = require('./ATFStructureParseState.js');
+const { structureParseState, uniqueMessages, recordLinkLetterDefinition, compositeNumberOfALink, messagesOfTheUnknownLanguageSwitchCodes, messagesOfTheXReadingsWithoutASign } = require('./ATFStructureParseState.js');
 
 
 const rulingTypeDict = {single: 1, double: 2, triple: 3};
@@ -384,6 +384,7 @@ var grammar = {
         	structureParseState.errors = [
         		...structureParseState.errors,
         		...messagesOfTheUnknownLanguageSwitchCodes( inlineStr, toLine, name.length+1 ),
+        		...messagesOfTheXReadingsWithoutASign( inlineStr, toLine, name.length+1 ),
         	];
         	name = name.replace(/\.[ |\t]+/, '') //remove '.' space / tab
         	return {
