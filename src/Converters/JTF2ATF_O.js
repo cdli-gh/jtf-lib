@@ -1,6 +1,6 @@
 // Convert JTFChar to ATF (ORACC)
 
-separatorByType = function( type1, type2 ) {
+const separatorByType = function( type1, type2 ) {
 	var separator = '';
 	if ( type1==='syl' || type2==='syl' ) {
 		separator = '-';
@@ -13,7 +13,7 @@ separatorByType = function( type1, type2 ) {
 	return separator;
 };
 
-JTFChar2ATFO = function( JTFChar ){
+const JTFChar2ATFO = function( JTFChar ){
 	var ATFChar = JTFChar.value;
 	if ( ATFChar && JTFChar.index ){
 		ATFChar+=JTFChar.index; //ToDo: convert to unicode subscript nums

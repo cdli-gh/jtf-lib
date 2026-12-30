@@ -3,7 +3,11 @@
   "version": "0.1.4",
   "description": "JSON Transliteration Format (JTF) API & ATF parser.",
   "main": "./src/index.js",
+  "browser": {
+    "node-fetch": "./src/Loaders/browserFetch.js"
+  },
   "scripts": {
+    "build:browser": "node scripts/build-browser.js",
     "start": "node ./src/start.js",
     "dev": "nodemon ./src/start.js",
     "test": "node --test test/*.test.js"
@@ -38,6 +42,7 @@
     "yargs": "^16.2.0"
   },
   "devDependencies": {
+    "browserify": "^17.0.1",
     "nodemon": "^2.0.15"
   }
 }

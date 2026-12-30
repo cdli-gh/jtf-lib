@@ -303,7 +303,7 @@ const formatChr = function( Chr, separator=null ){
     Chr[fieldName] = formatChr(Chr[fieldName])
   }});
   if (Chr.type==='det'){
-      ChrATF = `{${Chr.value}${(Chr.index>1) ? Chr.index : ''}}`;
+    const ChrATF = `{${Chr.value}${(Chr.index>1) ? Chr.index : ''}}`;
     let ChrEntries = SL.findArticlesByATF(ChrATF).values().next().value;
     Chr.position = (ChrEntries) ? ChrEntries.vDict.position : 'pre';
   };
@@ -335,7 +335,7 @@ const formatGDLModifier = function( GDLModifier ){
   return GDLModifier;
 };
 
-formatSListRef = function( sListRef ){
+const formatSListRef = function( sListRef ){
   // JTF Signlist reference formatter.
   return sListRef;
 }
