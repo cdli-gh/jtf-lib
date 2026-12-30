@@ -37,6 +37,23 @@ With yarn:
 `yarn add cdli-gh/jtf-lib`
 <!-- ToDo: Register npm package at www.npmjs.com -->
 
+### Browser build
+
+From a checkout of this repository, run `npm ci` and `npm run build:browser`.
+Browserify writes a standalone script to `dist/jtf.js`. Copy that file next
+to your HTML page and load it before using `window.JTF`.
+
+```html
+<script src="./jtf.js"></script>
+<script>
+  const result = JTF.ATFLine2JTF('aga');
+  console.log(result.inline);
+</script>
+```
+
+The bundle includes the parser and sign list, so local conversion works
+offline. Remote loaders use the browser's `fetch` and are subject to the
+remote server's CORS policy.
 
 
 

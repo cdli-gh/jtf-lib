@@ -357,7 +357,7 @@ var ref_GDL = {
 	...ref,
 };
 
-ref_SL_number = {
+const ref_SL_number = {
 	SL_number: { match: /[\da-wA-W]+/, pop: true}, //IMPORTANT: exclude x/X
 };
 

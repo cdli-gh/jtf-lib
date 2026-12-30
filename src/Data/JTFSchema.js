@@ -237,7 +237,9 @@ const JTFSchema2Str = () => {
 	return JSON.stringify(JTFSchema, null, 2);
 };
 
-console.log(JTFSchema2Str())
+if (require.main === module) {
+	console.log(JTFSchema2Str());
+}
 
 /*---/ Exports /------------------------------------------------------------*/
 

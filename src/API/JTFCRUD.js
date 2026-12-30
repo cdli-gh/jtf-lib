@@ -50,7 +50,7 @@ const Strip = function(JTFElement){
 
 const Create = function(JTFClass='Object', {container, index, params}={}){
 	if (!Object.keys(F.templates).includes(JTFClass)){
-		error = {
+		const error = {
 			agent: 'JTFCRUD',
 			type: 'Unknown JTF _class',
 			text: `JTFCRUD create Error: Unknown class "${JTFClass}"`,

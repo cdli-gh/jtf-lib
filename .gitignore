@@ -1,2 +1,3 @@
 node_modules
+/dist/jtf.js
 .src/_debug
